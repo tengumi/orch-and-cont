@@ -4,6 +4,7 @@ metadata:
   name: nextcloud
 data:
   POSTGRES_HOST: postgres
+  POSTGRES_DB: nextcloud
   NEXTCLOUD_ADMIN_USER: labadmin
   NEXTCLOUD_TRUSTED_DOMAINS: "127.0.0.1 localhost"
 ---
@@ -41,12 +42,8 @@ spec:
           envFrom:
             - configMapRef:
                 name: nextcloud
-            - configMapRef:
-                name: postgres
             - secretRef:
                 name: nextcloud
-            - secretRef:
-                name: postgres
           startupProbe:
             httpGet:
               path: /status.php

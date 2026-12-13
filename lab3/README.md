@@ -1,6 +1,6 @@
 # Лабораторная работа 3. Kubernetes
 
-Работа выполнена на удалённом кластере k3s `construction-vm` в отдельном namespace `itmo-lab3`. Nextcloud подключается к БД через Service `postgres`. Имена БД и хоста, логин админа и доверенные домены хранятся в ConfigMap. Логин и пароль PostgreSQL, а также пароль админа Nextcloud передаются из Secret.
+Работа выполнена на удалённом кластере k3s `construction-vm` в отдельном namespace `itmo-lab3`. Nextcloud подключается к БД через Service `postgres`. Каждый Deployment подключает через `envFrom` только свой ConfigMap и свой Secret. Имя БД должно совпадать в обоих ConfigMap, а логин и пароль БД — в обоих Secret. Команда ниже генерирует пароль БД один раз и подставляет его в оба Secret.
 
 ## Запуск
 
