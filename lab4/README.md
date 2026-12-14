@@ -5,9 +5,9 @@
 В локальном Minikube развернули TaskFlow API из ЛР 2 тремя деплоями: `postgres`, `api` и `nginx`. Всё лежит в отдельном namespace `itmo-lab4`.
 
 - `manifests/postgres.yaml` — ConfigMap с именем БД, PVC `postgres-data`, сервис и деплоймент PostgreSQL.
-- `manifests/api.yaml` — ConfigMap с адресом БД, api сервис с двумя init-контейнерами.
+- `manifests/api.yaml` — ConfigMap с адресом и именем БД, api сервис с двумя init-контейнерами.
 - `manifests/nginx.yaml` — ConfigMap с конфигом nginx, сервис и деплоймент в двух репликах.
-- `manifests/secrets.yaml.example` — шаблон двух секретов: логин и пароль PostgreSQL, ключи TaskFlow.
+- `manifests/secrets.yaml.example` — шаблон двух секретов: у `postgres` логин и пароль БД, у `taskflow` те же логин и пароль и ключи TaskFlow.
 - `Dockerfile` — копия `lab2/Dockerfile`, из него собираем свой образ `itmo-taskflow:lab4`.
 
 Init-контейнеры заменяют `depends_on` из ЛР 2: `wait-for-db` ждёт ответа PostgreSQL, затем `migrate` применяет миграции. Образ в реестр не публикуем, поэтому в манифесте стоит `imagePullPolicy: Never`. У PostgreSQL стратегия `Recreate`, чтобы два пода не открывали один каталог данных. Селекторы работают по лейблу `app`, как в ЛР 3. На деплойментах и подах добавили `tier` с ролью сервиса и `project: taskflow`.
@@ -28,7 +28,7 @@ minikube image ls | grep itmo-taskflow
 
 ## 2. Развёртывание
 
-Создали namespace и секреты. Пароль и ключи генерируются при запуске, в репозитории лежит только шаблон.
+Создали namespace и секреты. Пароль и ключи генерируются при запуске, в репозитории лежит только шаблон. У `postgres` и `api` свои ConfigMap и секрет, в деплойментах они подключены только через `envFrom`. Пароль БД генерируется один раз и попадает в оба секрета.
 
 ```sh
 kubectl create namespace itmo-lab4
